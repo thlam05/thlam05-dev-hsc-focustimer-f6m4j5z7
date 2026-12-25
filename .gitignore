@@ -5,3 +5,6 @@ dist/
 .DS_Store
 .fleet/
 .fleet-deploy.log
+coverage/
+test-results/
+playwright-report/

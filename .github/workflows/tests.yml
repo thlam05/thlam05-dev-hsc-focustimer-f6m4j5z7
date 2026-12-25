@@ -20,11 +20,16 @@
 # `services: postgres` block and set DATABASE_URL here. The docker build/run check is
 # build.yml; shipping an image is manual-deploy.yml.
 #
+# The unit step runs vitest with v8 coverage over web and api (90% thresholds on lines,
+# branches, functions and statements) and the e2e step runs the Playwright specs in
+# apps/web/e2e against the Vite dev server. On a push to main the lcov files are uploaded
+# for Sonar (sonar-project.properties reads apps/*/coverage/lcov.info).
+#
 # Each command runs under an inner `timeout` so a hang is reported as a failed step instead
-# of a cancelled job. The inner limits (install 600 s, typecheck 360 s, unit tests 420 s,
-# 1380 s in all, plus 10 s of kill grace each) must stay well under the job's 30 minutes
-# (1800 s), which leaves about 6 minutes for checkout, setup-node and the report. If you
-# raise an inner limit, raise timeout-minutes with it.
+# of a cancelled job. The inner limits (install 600 s, typecheck 360 s, coverage 420 s,
+# e2e 600 s, 1980 s in all, plus 10 s of kill grace each) must stay well under the job's
+# 45 minutes (2700 s), which leaves about 11 minutes for checkout, setup-node and the
+# report. If you raise an inner limit, raise timeout-minutes with it.
 name: Tests
 
 on:
@@ -43,7 +48,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -83,8 +88,40 @@ jobs:
         run: |
           set -o pipefail
           D="$RUNNER_TEMP/devfab"; mkdir -p "$D"; rc=0
-          timeout -k 10 420 npm test 2>&1 | tee "$D/unit.log" || rc=${PIPESTATUS[0]}
+          # The coverage provider is added without touching package.json or the lockfile.
+          timeout -k 10 120 npm install --no-save --no-audit --no-fund --workspace apps/web --workspace apps/api @vitest/coverage-v8@2 2>&1 | tee "$D/unit.log" || rc=${PIPESTATUS[0]}
+          if [ "$rc" = 0 ]; then
+            timeout -k 10 420 npm run test:coverage --workspaces --if-present 2>&1 | tee -a "$D/unit.log" || rc=${PIPESTATUS[0]}
+          fi
           echo "$rc" > "$D/unit.rc"
+          exit "$rc"
+
+      - name: Upload coverage for Sonar
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcov
+          path: |
+            apps/web/coverage/lcov.info
+            apps/api/coverage/lcov.info
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: End-to-end tests
+        id: e2e
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          D="$RUNNER_TEMP/devfab"; mkdir -p "$D"; rc=0
+          cd apps/web
+          timeout -k 10 200 npx playwright install --with-deps chromium 2>&1 | tee "$D/e2e.log" || rc=${PIPESTATUS[0]}
+          if [ "$rc" = 0 ]; then
+            timeout -k 10 400 npx playwright test 2>&1 | tee -a "$D/e2e.log" || rc=${PIPESTATUS[0]}
+          fi
+          echo "$rc" > "$D/e2e.rc"
           exit "$rc"
 
       - name: Devfab report
@@ -119,6 +156,7 @@ jobs:
           add install Install setup
           add typecheck Typecheck
           add unit "Unit tests"
+          add e2e "End-to-end tests"
           jq -n --argjson steps "$steps" --argjson failed "$failed" --arg status "$status" \
             --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" --arg ref "$GITHUB_REF" \
             --arg event "$GITHUB_EVENT_NAME" --argjson run_id "$GITHUB_RUN_ID" \

@@ -23,7 +23,7 @@ jobs:
       - name: Run tests with coverage
         run: |
           npm install --no-save --workspace apps/web --workspace apps/api @vitest/coverage-v8@2
-          npm run test --workspaces --if-present -- --coverage --coverage.reporter=lcov
+          npm run test:coverage --workspaces --if-present
       - uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
