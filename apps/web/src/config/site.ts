@@ -5,8 +5,8 @@ import { Home, type LucideIcon } from "lucide-react";
 // RENAME FIRST: the first UI ticket sets `name` (and `description`) to the product's own
 // name. "Scaffold" is a placeholder and must never reach a shipped page.
 export const site = {
-  name: "Scaffold",
-  description: "React, Vite and Express starter",
+  name: "Focus Timer",
+  description: "A simple focus timer with a task list",
   // Used by lib/format.ts for every date, number and price on screen.
   locale: "en-US",
   currency: "USD",
