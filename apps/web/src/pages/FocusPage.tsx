@@ -95,7 +95,7 @@ export default function FocusPage() {
 
   return (
     <CenteredLayout wide>
-      <div className="w-full space-y-4">
+      <div className="w-full min-w-0 space-y-4">
         <Card>
           <CardHeader>
             <CardTitle className="text-xl">Timer</CardTitle>
@@ -159,7 +159,7 @@ export default function FocusPage() {
             ) : (
               <ul className="space-y-2">
                 {tasks.map((task) => (
-                  <li key={task.id} className="flex items-center gap-3">
+                  <li key={task.id} className="flex min-w-0 items-center gap-3">
                     <Checkbox
                       id={`done-${task.id}`}
                       checked={task.done}
@@ -169,7 +169,7 @@ export default function FocusPage() {
                     />
                     <Label
                       htmlFor={`done-${task.id}`}
-                      className={`min-w-0 flex-1 break-words ${task.done ? "text-muted-foreground line-through" : ""}`}
+                      className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${task.done ? "text-muted-foreground line-through" : ""}`}
                     >
                       {task.title}
                     </Label>
