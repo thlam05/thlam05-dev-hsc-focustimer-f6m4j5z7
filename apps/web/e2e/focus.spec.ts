@@ -123,3 +123,35 @@ test("says so when the browser blocks storage, and still works", async ({ page }
   await page.getByRole("button", { name: "Add task" }).click();
   await expect(page.getByRole("checkbox", { name: "Still works" })).toBeVisible();
 });
+
+for (const width of [360, 1440]) {
+  test(`keeps an 80-character unbroken task title inside the card at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    const title = "W".repeat(80);
+    await page.getByLabel("Task title").fill(title);
+    await page.getByRole("button", { name: "Add task" }).click();
+
+    const text = page.getByText(title, { exact: true });
+    const card = page.locator('[data-slot="card"]', { has: text });
+    const del = page.getByRole("button", { name: `Delete ${title}` });
+    await expect(del).toBeVisible();
+
+    const m = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(m.scrollWidth).toBeLessThanOrEqual(m.innerWidth);
+
+    const cardBox = (await card.boundingBox())!;
+    const textBox = (await text.boundingBox())!;
+    const delBox = (await del.boundingBox())!;
+    expect(textBox.x).toBeGreaterThanOrEqual(cardBox.x);
+    expect(textBox.x + textBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 0.5);
+    expect(delBox.x + delBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 0.5);
+    expect(textBox.x + textBox.width).toBeLessThanOrEqual(delBox.x + 0.5);
+
+    await del.click({ timeout: 2000 });
+    await expect(page.getByText("No tasks yet.")).toBeVisible();
+  });
+}

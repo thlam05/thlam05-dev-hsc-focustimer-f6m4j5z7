@@ -130,11 +130,11 @@ export default function FocusPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle className="text-xl">Tasks</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="min-w-0 space-y-4">
             <form onSubmit={addTask} noValidate className="space-y-2">
               <Label htmlFor="task-title">Task title</Label>
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -157,7 +157,7 @@ export default function FocusPage() {
             {tasks.length === 0 ? (
               <p className="text-sm text-muted-foreground">No tasks yet.</p>
             ) : (
-              <ul className="space-y-2">
+              <ul className="min-w-0 space-y-2">
                 {tasks.map((task) => (
                   <li key={task.id} className="flex min-w-0 items-center gap-3">
                     <Checkbox
@@ -167,16 +167,17 @@ export default function FocusPage() {
                         setTasks((all) => all.map((t) => (t.id === task.id ? { ...t, done: v === true } : t)))
                       }
                     />
-                    <Label
-                      htmlFor={`done-${task.id}`}
-                      className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${task.done ? "text-muted-foreground line-through" : ""}`}
-                    >
-                      {task.title}
+                    <Label htmlFor={`done-${task.id}`} className="min-w-0 flex-1 block">
+                      <span
+                        className={`block min-w-0 break-words [overflow-wrap:anywhere] ${task.done ? "text-muted-foreground line-through" : ""}`}
+                      >
+                        {task.title}
+                      </span>
                     </Label>
                     <Button
                       type="button"
                       variant="outline"
-                      className="min-h-11"
+                      className="min-h-11 shrink-0"
                       aria-label={`Delete ${task.title}`}
                       onClick={() => setTasks((all) => all.filter((t) => t.id !== task.id))}
                     >

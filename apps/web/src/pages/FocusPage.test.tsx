@@ -12,6 +12,17 @@ afterEach(() => {
 });
 
 describe("FocusPage", () => {
+  it("lets a long unbroken task title wrap inside its row", async () => {
+    const user = userEvent.setup();
+    render(<FocusPage />);
+    const title = "W".repeat(80);
+    await user.type(screen.getByLabelText("Task title"), `${title}{Enter}`);
+    const text = screen.getByText(title);
+    expect(text).toHaveClass("block", "min-w-0", "break-words", "[overflow-wrap:anywhere]");
+    expect(text.closest("label")).toHaveClass("min-w-0", "flex-1");
+    expect(screen.getByRole("button", { name: `Delete ${title}` })).toHaveClass("shrink-0");
+  });
+
   it("shows the empty state and the finished counter at zero", () => {
     render(<FocusPage />);
     expect(screen.getByText("No tasks yet.")).toBeInTheDocument();
