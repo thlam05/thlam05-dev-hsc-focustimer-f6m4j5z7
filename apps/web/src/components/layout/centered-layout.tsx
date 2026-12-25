@@ -7,7 +7,7 @@ import { Brand } from "./brand";
 export function CenteredLayout({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6">
-      <Brand />
+      <Brand heading />
       <div className={cn("w-full", wide ? "max-w-xl" : "max-w-sm")}>{children}</div>
     </div>
   );
