@@ -1,0 +1,21 @@
+{
+  "note": "DEMO data",
+  "default": {
+    "focus_minutes": 25,
+    "break_minutes": 5
+  },
+  "demo_recording": {
+    "focus_minutes": 1,
+    "break_minutes": 1
+  },
+  "limits": [
+    {
+      "focus_minutes": 1,
+      "break_minutes": 1
+    },
+    {
+      "focus_minutes": 60,
+      "break_minutes": 60
+    }
+  ]
+}

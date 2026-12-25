@@ -1,0 +1,10 @@
+id,field,value,what it is,expected
+IT-01,title,,empty,Enter a task title.
+IT-02,title,   ,3 spaces only,Enter a task title.
+IT-03,title,"DEMO Read chapter 4, write ten key words and answer the questions on page fifty.X",81 characters,Use 80 characters or fewer.
+IT-04,title,<img src=x onerror=alert('DEMO')>,"HTML text: valid title, must show as plain text",Accepted and shown as plain text
+IL-01,length,0,below the limit,Enter a whole number from 1 to 60.
+IL-02,length,61,above the limit,Enter a whole number from 1 to 60.
+IL-03,length,2.5,not a whole number,Enter a whole number from 1 to 60.
+IL-04,length,,empty,Enter a whole number from 1 to 60.
+IL-05,length,ten,text,Enter a whole number from 1 to 60.

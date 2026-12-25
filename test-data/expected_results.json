@@ -1,0 +1,19 @@
+{
+  "note": "DEMO ground truth after the demo journey: three tasks added, DT-01 marked done, DT-03 deleted, one focus session finished",
+  "tasks": [
+    {
+      "title": "DEMO Read chapter 3 of the biology book",
+      "done": true
+    },
+    {
+      "title": "DEMO Write the introduction of the essay",
+      "done": false
+    }
+  ],
+  "settings": {
+    "focus_minutes": 1,
+    "break_minutes": 1
+  },
+  "focus_sessions_finished_today": 1,
+  "timer_after_reload": "01:00, stopped"
+}
